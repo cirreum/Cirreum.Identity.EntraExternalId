@@ -66,7 +66,8 @@ The csproj sets `<RootNamespace>Cirreum.Identity</RootNamespace>` so folder conv
 ## Important quirks (from past session memory)
 
 - **`Issuer` MUST use the tenant-ID subdomain format** (`https://<tenant-id>.ciamlogin.com/<tenant-id>/v2.0`), NOT the domain-name format. Wrong format causes silent token-validation failure.
-- **`acceptMappedClaims`** must be set to `true` in the app manifest's `api` section — no Azure Portal UI toggle exists.
+- **`acceptMappedClaims`** must be set to `true` in the manifest's `api` section of every application that receives the customised token — the client app and the API app — no Azure Portal UI toggle exists.
+- **The extension is assigned on the application, not on a user flow** (Enterprise applications → the app → Single sign-on → Attributes & Claims → Custom claims provider), and each claim is declared on both the extension and the application.
 - **Every minted claim is `custom*`** (`customRoles`, `customName`, …) — the namespace makes collision with a native Entra claim structurally impossible. Clients canonicalize `customRoles → roles`, `customName → name`, … before `ClaimsPrincipal` construction (e.g. via an `IClaimsExtender`).
 - **`EntraAppId` default (`99045fe1-7639-4a75-9d4a-577b6ca3810f`)** is Microsoft's service-app ID for all Entra External ID tenants — override only if Microsoft changes it.
 

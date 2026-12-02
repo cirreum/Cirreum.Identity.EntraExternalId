@@ -111,10 +111,12 @@ Configure multiple entries under `Instances:` to serve multiple Entra External I
 ## Azure Portal setup (summary)
 
 1. Register an application (the "custom claims provider app registration") in your Entra External ID tenant. Note its Application (client) ID — this becomes `ClientId`.
-2. In the app's manifest, set `acceptMappedClaims` to `true` in the `api` section. (There is no Azure Portal UI toggle for this — manifest edit only.)
-3. Create a Custom Authentication Extension of type **onTokenIssuanceStart**, targeting the `Route` URL from your configuration.
-4. Attach the extension to the relevant user flow(s) and select the claims you want to issue.
-5. On the client app registration(s) consuming the flow, add each `custom*` claim the provisioner mints (`customRoles`, `customName`, …) to the ID token claim configuration. The client canonicalizes `customRoles → roles`, `customName → name`, … before `ClaimsPrincipal` construction (see `Cirreum.Components.WebAssembly.Authentication`), or you canonicalize at the IdP and skip the client extender.
+2. Set the claims provider app's Application ID URI to `api://<API host>/<client id>`, where `<API host>` is the host of the `Route` URL. The URI carries the host, so moving the API to another host means changing it.
+3. Create a Custom Authentication Extension of type **onTokenIssuanceStart**, targeting the `Route` URL from your configuration. On its claims tab, declare each `custom*` claim the provisioner mints (`customRoles`, `customName`, …).
+4. Assign the extension to each application whose tokens should carry the claims — the client app for its ID token, and the API app for the access token the API receives. A token-issuance extension is assigned on the application, not on a user flow: **Enterprise applications → the app → Single sign-on → Attributes & Claims → Custom claims provider**. Map each claim there with the provider as its source. Every claim is therefore declared twice: once on the extension, once on each application.
+5. In the manifest of each of those applications — the client app and the API app — set `acceptMappedClaims` to `true` in the `api` section. Without it the mapped claims are not issued. (There is no Azure Portal UI toggle for this — manifest edit only.)
+
+The client canonicalizes `customRoles → roles`, `customName → name`, … before `ClaimsPrincipal` construction (see `Cirreum.Components.WebAssembly.Authentication`), or you canonicalize at the IdP and skip the client extender.
 
 For the full setup walkthrough, see Microsoft's docs:
 <https://learn.microsoft.com/en-us/entra/identity-platform/custom-claims-provider-configure-custom-extension>
